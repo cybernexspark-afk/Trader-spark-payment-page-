@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPARK AGENT VIP | Official Secure Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #00f2ff;
+            --brand-deep: #7000ff;
+            --bg: #05070a;
+            --card: rgba(17, 25, 40, 0.8);
+            --text-dim: #94a3b8;
+            --success: #00ff88;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.1) 0%, transparent 40%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Stepper Bar */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+            border: 2px solid #334155;
+            transition: 0.4s;
+        }
+        .step.active { background: var(--brand-deep); border-color: var(--brand); box-shadow: 0 0 15px var(--brand-deep); }
+        .stepper::after {
+            content: '';
+            position: absolute;
+            top: 15px; left: 0; right: 0;
+            height: 2px; background: #1e293b;
+            z-index: 1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .plan-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card.selected {
+            background: rgba(112, 0, 255, 0.1);
+            border-color: var(--brand);
+            transform: translateY(-3px);
+        }
+
+        .plan-card.selected::after {
+            content: '\f058';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 15px; right: 15px;
+            color: var(--brand);
+        }
+
+        .plan-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .plan-title { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+        .plan-price { font-size: 20px; font-weight: 800; color: var(--brand); }
+        .plan-features { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+        .btn-pay {
+            width: 100%;
+            padding: 18px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--brand-deep), #9d50bb);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        /* Timer UI */
+        .timer-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .view { display: none; animation: fadeIn 0.5s ease; }
+        .view.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* UTR Input Premium */
+        .utr-input-wrapper {
+            background: #000;
+            border-radius: 15px;
+            padding: 5px;
+            border: 1px solid #334155;
+            margin: 20px 0;
+        }
+        .utr-input-wrapper input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 15px;
+            color: var(--brand);
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            outline: none;
+        }
+
+        /* Status Toast */
+        .live-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            color: black;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            transition: 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="live-toast">
+    <i class="fas fa-bolt" style="color: #7000ff;"></i>
+    <span id="toast-msg">Someone from Mumbai just joined VIP</span>
+</div>
+
+<div class="container">
+    <div class="stepper">
+        <div class="step active" id="s1">1</div>
+        <div class="step" id="s2">2</div>
+        <div class="step" id="s3">3</div>
+    </div>
+
+    <div class="glass-card">
+        <!-- Stage 1: Selection -->
+        <div id="view-1" class="view active">
+            <h2 style="margin-top:0">Choose VIP Plan</h2>
+            <p style="color: var(--text-dim); font-size: 14px; margin-bottom: 25px;">Unlock high-accuracy signals & agent tools.</p>
+            
+            <div class="plan-card" onclick="selectPlan(299, '60%', this)">
+                <div class="plan-header">
+                    <span class="plan-title">Basic Pack</span>
+                    <span class="plan-price">₹299</span>
+                </div>
+                <div class="plan-features">
+                    • 60% Accuracy Signals<br>• Standard Support
+                </div>
+            </div>
+
+            <div class="plan-card selected" onclick="selectPlan(499, '80%', this)">
+                <div class="plan-header">
+                    <span class="plan-title">Pro Agent</span>
+                    <span class="plan-price">₹499</span>
+                </div>
+                <div class="plan-features">
+                    • 80% Win-Rate Accuracy<br>• Private VIP Group Access<br>• Fast Support
+                </div>
+            </div>
+
+            <div class="plan-card" onclick="selectPlan(599, '99%', this)">
+                <div class="plan-header">
+                    <span class="plan-title">Elite Ultra</span>
+                    <span class="plan-price">₹599</span>
+                </div>
+                <div class="plan-features">
+                    • 99% Maximum Accuracy<br>• All Premium Tools Unlocked<br>• 1-on-1 Admin Mentoring
+                </div>
+            </div>
+
+            <button onclick="goToPay()" class="btn-pay">Continue to Payment <i class="fas fa-arrow-right"></i></button>
+        </div>
+
+        <!-- Stage 2: Payment -->
+        <div id="view-2" class="view">
+            <div class="timer-box">
+                <i class="fas fa-clock"></i> Expires in <span id="timer">10:00</span>
+            </div>
+            <h3>Complete Payment</h3>
+            <p style="font-size: 13px; color: var(--text-dim);">Pay <b style="color:white">₹<span id="display-amt">499</span></b> to the UPI ID below:</p>
+            
+            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; border: 1px dashed #444; margin: 15px 0; text-align: center;">
+                <code style="font-size: 16px; color: var(--brand);">rxnspark@oksbi</code>
+                <i class="fas fa-copy" onclick="copyUPI()" style="margin-left:10px; cursor:pointer; color:var(--text-dim)"></i>
+            </div>
+
+            <p style="font-size: 12px; color: #94a3b8;">भुगतान के बाद 12 अंकों का <b>UTR/Ref No.</b> नीचे दर्ज करें:</p>
+            
+            <div class="utr-input-wrapper">
+                <input type="number" id="utr_input" placeholder="UTR Number">
+            </div>
+
+            <button onclick="submitUTR()" class="btn-pay">Verify My Payment <i class="fas fa-shield-check"></i></button>
+        </div>
+
+        <!-- Stage 3: Verification -->
+        <div id="view-3" class="view" style="text-align: center;">
+            <div id="loading-state">
+                <div style="font-size: 40px; color: var(--brand); margin-bottom: 20px;">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                </div>
+                <h3>Verifying Order...</h3>
+                <p style="font-size: 13px; color: var(--text-dim);">हम आपके ट्रांजैक्शन की जांच कर रहे हैं। इसमें 2-3 मिनट लग सकते हैं।</p>
+                <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; font-size: 11px; font-family: monospace;">
+                    REF: <span id="ref-id">---</span>
+                </div>
+            </div>
+
+            <div id="success-state" style="display: none;">
+                <i class="fas fa-check-circle" style="font-size: 60px; color: var(--success);"></i>
+                <h2 style="color: var(--success);">Verified!</h2>
+                <p>Your VIP Access Code:</p>
+                <div style="background: #000; padding: 20px; border-radius: 15px; font-size: 24px; font-weight: 800; color: var(--brand); border: 2px solid var(--brand); letter-spacing: 4px;" id="final-code">
+                    SPARK-99X
+                </div>
+                <button onclick="location.reload()" class="btn-pay" style="background:#333">Done</button>
+            </div>
+            
+            <div id="fail-state" style="display: none;">
+                <i class="fas fa-times-circle" style="font-size: 60px; color: #ef4444;"></i>
+                <h2 style="color: #ef4444;">Declined</h2>
+                <p>Transaction not found or invalid. Please check the UTR and try again.</p>
+                <button onclick="location.reload()" class="btn-pay">Go Back</button>
+            </div>
+        </div>
+    </div>
+
+    <p style="text-align: center; font-size: 11px; color: #444; margin-top: 20px;">
+        <i class="fas fa-lock"></i> Secured by End-to-End Encryption
+    </p>
+</div>
+
+<script>
+    const BOT_TOKEN = "8689751016:AAFXj7dNe0Pr0uF4HFm970sWg2m68uP4j08";
+    const CHAT_ID = "8546421644";
+    const UPI_ID = "rxnspark@oksbi";
+
+    let amt = 499;
+    let acc = "80%";
+    let currentUTR = "";
+
+    function selectPlan(p_amt, p_acc, el) {
+        amt = p_amt;
+        acc = p_acc;
+        document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('display-amt').innerText = amt;
+    }
+
+    function switchView(step) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + step).classList.add('active');
+        // Update steps
+        for(let i=1; i<=3; i++) {
+            document.getElementById('s'+i).classList.toggle('active', i <= step);
+        }
+    }
+
+    function goToPay() {
+        window.location.href = `upi://pay?pa=${UPI_ID}&pn=SparkAgent&am=${amt}&cu=INR`;
+        startTimer(600); // 10 mins
+        switchView(2);
+    }
+
+    function copyUPI() {
+        navigator.clipboard.writeText(UPI_ID);
+        alert("UPI ID Copied!");
+    }
+
+    function startTimer(duration) {
+        let timer = duration, minutes, seconds;
+        setInterval(() => {
+            minutes = parseInt(timer / 60, 10);
+            seconds = parseInt(timer % 60, 10);
+            document.getElementById('timer').textContent = `${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+            if (--timer < 0) timer = 0;
+        }, 1000);
+    }
+
+    async function submitUTR() {
+        currentUTR = document.getElementById('utr_input').value;
+        if(currentUTR.length < 10) return alert("Please enter valid 12-digit UTR!");
+
+        document.getElementById('ref-id').innerText = currentUTR;
+        switchView(3);
+
+        const msg = `⚡ *VIP ACTIVATION REQUEST*\n\n💎 Plan: ${acc} Accuracy\n💰 Amount: ₹${amt}\n🔢 UTR: \`${currentUTR}\`\n\n✅ \`OK ${currentUTR} CODE\`\n❌ \`NO ${currentUTR}\``;
+
+        try {
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(msg)}&parse_mode=Markdown`);
+            pollAdmin();
+        } catch(e) { alert("Connection Error!"); }
+    }
+
+    function pollAdmin() {
+        const interval = setInterval(async () => {
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=-1&limit=5`);
+                const data = await res.json();
+                if(data.ok && data.result.length > 0) {
+                    for(let update of data.result) {
+                        const text = update.message?.text || "";
+                        if(text.includes(currentUTR)) {
+                            clearInterval(interval);
+                            document.getElementById('loading-state').style.display = 'none';
+                            if(text.toUpperCase().startsWith("OK")) {
+                                document.getElementById('final-code').innerText = text.split(" ").slice(2).join(" ") || "SPARK-VIP-LIT";
+                                document.getElementById('success-state').style.display = 'block';
+                            } else {
+                                document.getElementById('fail-state').style.display = 'block';
+                            }
+                        }
+                    }
+                }
+            } catch(e) {}
+        }, 3000);
+    }
+
+    // Social Proof Toast
+    const users = ["Rahul", "Amit", "Sagar", "Priya", "Vikram", "Deepak"];
+    const locs = ["Delhi", "Mumbai", "Pune", "Lucknow", "Patna"];
+    setInterval(() => {
+        const u = users[Math.floor(Math.random()*users.length)];
+        const l = locs[Math.floor(Math.random()*locs.length)];
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').innerText = `${u} from ${l} just joined VIP`;
+        toast.style.opacity = "1";
+        setTimeout(() => toast.style.opacity = "0", 3000);
+    }, 10000);
+</script>
+
+</body>
+</html>
